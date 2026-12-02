@@ -1,5 +1,5 @@
 <div align="center">
-   <img src=".github/assets/logo.png" alt="Logo" width="300">
+   <img src="freeosint_logo.svg" alt="Logo" width="300">
    <h1>FREEOSINT</h1>
    <p>A new AI-powered OSINT tool for open-source intelligence investigations.</p>
 </div>

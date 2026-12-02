@@ -14,11 +14,11 @@ identifiers and padded relevance selections. No tests in discovery call hosted
 models.
 
 Live checks are opt-in and incur normal provider charges. Set the relevant API
-keys as usual and use names available in Robin's model picker:
+keys as usual and use names available in FREEOSINT's model picker:
 
 ```bash
 python -m tests.model_smoke --models gpt-5-mini gemini-3.8-flash \
-  --runs 2 --output /tmp/robin-model-checks.json
+  --runs 2 --output /tmp/freeosint-model-checks.json
 ```
 
 The runner uses synthetic advisory pages and injected search/scrape functions;

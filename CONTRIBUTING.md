@@ -1,15 +1,15 @@
 # Contributing
 
-Thanks for your interest in Robin. Please use the right place for the right thing, it keeps the repo manageable.
+Thanks for your interest in FREEOSINT. Please use the right place for the right thing, it keeps the repo manageable.
 
 ## Where to post
 
 | What you have | Where it goes |
 |---|---|
-| A bug | [Issue](https://github.com/apurvsinghgautam/robin/issues/new) |
-| A question or something not working for you | [Discussions → Q&A](https://github.com/apurvsinghgautam/robin/discussions/categories/q-a) |
-| A feature idea | [Discussions → Ideas](https://github.com/apurvsinghgautam/robin/discussions/categories/ideas) |
-| A typo or a minor code change | [Issue](https://github.com/apurvsinghgautam/robin/issues/new), not a pull request |
+|| A bug | [Issue](https://github.com/hanyxd/FREEOSINT/issues/new) |
+|| A question or something not working for you | [Discussions → Q&A](https://github.com/hanyxd/FREEOSINT/discussions/categories/q-a) |
+|| A feature idea | [Discussions → Ideas](https://github.com/hanyxd/FREEOSINT/discussions/categories/ideas) |
+|| A typo or a minor code change | [Issue](https://github.com/hanyxd/FREEOSINT/issues/new), not a pull request |
 
 Before opening anything, please check [TROUBLESHOOTING.md](TROUBLESHOOTING.md). Most problems are Tor not finished bootstrapping, Ollama not reachable from inside Docker, or an expired API key.
 
