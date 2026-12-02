@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FREEOSINT — Link Analysis</title>
+  <script src="https://unpkg.com/cytoscape@3.30.2/dist/cytoscape.min.js"></script>
+  <style>
+    :root, [data-theme="dark"] {
+      --bg: #0f1115;
+      --surface: #161920;
+      --surface-2: #1d212b;
+      --surface-hover: #252a36;
+      --border: #2a303c;
+      --text: #e6e8ec;
+      --text-muted: #8b93a1;
+      --accent: #e6e8ec;
+      --accent-text: #0f1115;
+      --grid-dot: #232834;
+      --node-bg: #222733;
+      --node-border: #687387;
+      --node-text: #e6e8ec;
+      --node-selected-bg: #323949;
+      --node-selected-border: #ffffff;
+      --edge-line: #454e5e;
+      --edge-text: #8b93a1;
+      --status-ok: #718096;
+    }
+
+    [data-theme="day"] {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --surface-2: #f8f9fb;
+      --surface-hover: #eef0f4;
+      --border: #dce0e6;
+      --text: #14171c;
+      --text-muted: #5f6773;
+      --accent: #14171c;
+      --accent-text: #ffffff;
+      --grid-dot: #d6dbe3;
+      --node-bg: #ffffff;
+      --node-border: #525b68;
+      --node-text: #14171c;
+      --node-selected-bg: #eef0f4;
+      --node-selected-border: #000000;
+      --edge-line: #9aa3b2;
+      --edge-text: #5f6773;
+      --status-ok: #4b5563;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      font-size: 13px;
+    }
+
+    /* Top App Toolbar */
+    header {
+      height: 46px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .brand {
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: 0.2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-right: 10px;
+      border-right: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .spacer { flex: 1; }
+
+    input, select, button, textarea {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--text-muted);
+    }
+    button {
+      cursor: pointer;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    button:hover { background: var(--surface-hover); }
+    button.primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+    button.primary:hover { opacity: 0.9; }
+    button.danger:hover { border-color: #991b1b; }
+
+    /* Main 3-Pane App Shell */
+    .workspace {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+    }
+
+    /* Left Entities Dock */
+    .left-dock {
+      width: 230px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      flex-shrink: 0;
+    }
+    .dock-header {
+      padding: 9px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .entity-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px;
+    }
+    .entity-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      gap: 6px;
+      border: 1px solid transparent;
+    }
+    .entity-row:hover { background: var(--surface-hover); }
+    .entity-row.active {
+      background: var(--surface-2);
+      border-color: var(--border);
+      font-weight: 600;
+    }
+    .entity-row .val {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 12px;
+    }
+    .pill {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* Center Graph Canvas */
+    #cy-wrap {
+      flex: 1;
+      position: relative;
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+      background-size: 20px 20px;
+      min-width: 0;
+    }
+    #cy { width: 100%; height: 100%; }
+
+    .canvas-controls {
+      position: absolute;
+      left: 12px;
+      top: 12px;
+      display: flex;
+      gap: 4px;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    /* Right Inspector Dock */
+    .sidebar {
+      width: 370px;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      flex-shrink: 0;
+    }
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab {
+      flex: 1;
+      text-align: center;
+      padding: 9px 6px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+    .tab.active {
+      color: var(--text);
+      border-bottom-color: var(--text);
+      background: var(--surface-2);
+    }
+    .tab-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: none;
+    }
+    .tab-body.active { display: block; }
+
+    .card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .card h4 {
+      margin: 0 0 6px 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .kv {
+      font-size: 11px;
+      color: var(--text-muted);
+      word-break: break-all;
+      line-height: 1.4;
+    }
+    .transform-btn {
+      width: 100%;
+      text-align: left;
+      margin-bottom: 5px;
+      padding: 7px 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+    }
+    .transform-btn:hover { background: var(--surface-hover); }
+    .log-item {
+      font-size: 11px;
+      padding: 6px 8px;
+      border-left: 2px solid var(--text-muted);
+      background: var(--surface);
+      margin-bottom: 5px;
+      border-radius: 0 4px 4px 0;
+      color: var(--text-muted);
+    }
+    .ai-box {
+      white-space: pre-wrap;
+      font-size: 12px;
+      line-height: 1.5;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    /* Bottom Status Bar */
+    footer {
+      height: 26px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 11px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .code-block {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 8px;
+      border-radius: 5px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">FREEOSINT</div>
+
+    <div class="toolbar-group">
+      <select id="caseSelect" title="Case"></select>
+      <button id="newCaseBtn">+ Case</button>
+    </div>
+
+    <div class="toolbar-group">
+      <input id="seedInput" type="text" placeholder="Add entity (domain, IP, email, @user, bc1..., CVE-...)" style="width: 260px;" />
+      <select id="seedType">
+        <option value="auto">Auto</option>
+      </select>
+      <button id="addSeedBtn" class="primary">Add</button>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="toolbar-group">
+      <select id="layoutSelect" title="Layout">
+        <option value="cose">Force</option>
+        <option value="breadthfirst">Hierarchy</option>
+        <option value="concentric">Concentric</option>
+        <option value="circle">Circle</option>
+        <option value="grid">Grid</option>
+      </select>
+      <button id="exportMdBtn">Export MD</button>
+      <button id="exportGmlBtn">GraphML</button>
+      <button id="themeToggleBtn" title="Switch Dark / Day Mode">Day Mode</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <!-- Left Entity Explorer -->
+    <aside class="left-dock">
+      <div class="dock-header">
+        <span>Entities</span>
+        <span id="entityCountPill" class="pill">0</span>
+      </div>
+      <div style="padding: 6px; border-bottom: 1px solid var(--border);">
+        <input id="entityFilter" type="text" placeholder="Filter entities..." style="width: 100%;" />
+      </div>
+      <div id="entityList" class="entity-list"></div>
+    </aside>
+
+    <!-- Center Interactive Graph -->
+    <div id="cy-wrap">
+      <div id="cy"></div>
+      <div class="canvas-controls">
+        <button id="fitBtn">Fit</button>
+        <button id="zoomInBtn">+</button>
+        <button id="zoomOutBtn">-</button>
+      </div>
+    </div>
+
+    <!-- Right Inspector / AI / MCP -->
+    <aside class="sidebar">
+      <div class="tabs">
+        <div class="tab active" data-tab="inspector">Inspector</div>
+        <div class="tab" data-tab="ai">Analyst</div>
+        <div class="tab" data-tab="mcp">MCP &amp; Import</div>
+      </div>
+
+      <div id="tab-inspector" class="tab-body active">
+        <div id="noSelection" class="card">
+          <h4>No Entity Selected</h4>
+          <div class="kv">Add an entity above or select one from the left panel to inspect properties and run free OSINT transforms. Double-click any node on the canvas to run all safe transforms.</div>
+        </div>
+
+        <div id="nodePanel" style="display:none;">
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <h4 id="nodeTitle" style="word-break:break-all;"></h4>
+              <button id="deleteNodeBtn" class="danger" style="padding:3px 7px; font-size:11px;">Delete</button>
+            </div>
+            <div class="kv" id="nodeMeta"></div>
+            <pre id="nodeProps" class="code-block" style="margin:8px 0 0 0; display:none;"></pre>
+          </div>
+
+          <div style="display:flex; gap:6px; margin-bottom:10px;">
+            <button id="runAllSafeBtn" class="primary" style="flex:1;">Run All Free</button>
+            <button id="autoInvBtn" style="flex:1;">Auto-Pivot (2 Hops)</button>
+          </div>
+
+          <div class="card">
+            <h4>Transforms</h4>
+            <div id="transformList"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-ai" class="tab-body">
+        <div class="card">
+          <h4>Graph Analyst</h4>
+          <select id="modelSelect" style="width:100%; margin-bottom:8px;"></select>
+          <textarea id="aiQuestion" rows="3" style="width:100%; margin-bottom:8px;" placeholder="Ask a question or command the AI (e.g. 'Add domain example.com and run dns_resolve', 'Remove ip:1.1.1.1')..."></textarea>
+          <div style="display:flex; gap:6px;">
+            <button id="aiSummarizeBtn" class="primary" style="flex:1;">Run AI Copilot</button>
+            <button id="offlineReportBtn" style="flex:1;">Offline Report</button>
+          </div>
+        </div>
+        <div id="aiOutput" class="ai-box">Analysis output will appear here.</div>
+      </div>
+
+      <div id="tab-mcp" class="tab-body">
+        <div class="card">
+          <h4>MCP Server (Model Context Protocol)</h4>
+          <div class="kv" style="margin-bottom:8px;">Connect any MCP-compatible AI client (Claude Code, Cursor, Antigravity) to control Robin's dark-web &amp; graph OSINT tools:</div>
+          <div id="mcpCommand" class="code-block" style="margin-bottom:8px;">python3 -m mcp_server</div>
+          <div id="mcpToolsList" class="kv"></div>
+        </div>
+
+        <div class="card">
+          <h4>Import Robin Investigation</h4>
+          <select id="robinInvSelect" style="width:100%; margin-bottom:6px;"></select>
+          <button id="importRobinBtn" style="width:100%;">Import into Graph</button>
+        </div>
+
+        <div class="card">
+          <h4>Activity Log</h4>
+          <div id="logList"></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    <span id="statsText">Nodes: 0 | Edges: 0</span>
+    <span id="torBadge">Tor: ...</span>
+    <span id="txBadge">Transforms: ...</span>
+    <span>MCP: Ready</span>
+    <span class="spacer"></span>
+    <span id="themeStatus">Theme: Dark</span>
+  </footer>
+
+  <script>
+    let currentCaseId = null;
+    let currentCase = null;
+    let selectedNodeId = null;
+    let entityTypes = {};
+    let allTransforms = [];
+
+    const NODE_SHAPES = {
+      domain: 'round-rectangle',
+      subdomain: 'round-rectangle',
+      url: 'round-rectangle',
+      onion_url: 'round-rectangle',
+      ip: 'ellipse',
+      cidr: 'ellipse',
+      asn: 'ellipse',
+      btc_address: 'diamond',
+      eth_address: 'diamond',
+      hash: 'diamond',
+      person: 'hexagon',
+      organization: 'hexagon',
+      email: 'hexagon',
+      username: 'hexagon',
+      cve: 'tag',
+      query: 'tag',
+      document: 'rectangle',
+      tech: 'round-tag',
+      location: 'ellipse',
+      pgp_key: 'diamond',
+      ssl_cert: 'rectangle'
+    };
+
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function buildCyStyle() {
+      return [
+        {
+          selector: 'node',
+          style: {
+            'shape': 'data(shape)',
+            'background-color': cssVar('--node-bg'),
+            'border-width': 1.5,
+            'border-color': cssVar('--node-border'),
+            'label': 'data(label)',
+            'color': cssVar('--node-text'),
+            'font-size': '11px',
+            'text-valign': 'bottom',
+            'text-margin-y': 5,
+            'text-outline-width': 2,
+            'text-outline-color': cssVar('--bg'),
+            'width': 30,
+            'height': 30
+          }
+        },
+        {
+          selector: 'node:selected',
+          style: {
+            'background-color': cssVar('--node-selected-bg'),
+            'border-width': 2.5,
+            'border-color': cssVar('--node-selected-border'),
+            'width': 36,
+            'height': 36
+          }
+        },
+        {
+          selector: 'edge',
+          style: {
+            'width': 1.25,
+            'line-color': cssVar('--edge-line'),
+            'target-arrow-color': cssVar('--edge-line'),
+            'target-arrow-shape': 'triangle',
+            'curve-style': 'bezier',
+            'label': 'data(label)',
+            'font-size': '9px',
+            'color': cssVar('--edge-text'),
+            'text-rotation': 'autorotate',
+            'text-background-color': cssVar('--bg'),
+            'text-background-opacity': 0.9,
+            'text-background-padding': '2px'
+          }
+        }
+      ];
+    }
+
+    const cy = cytoscape({
+      container: document.getElementById('cy'),
+      style: buildCyStyle()
+    });
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('robin_theme', theme);
+      document.getElementById('themeToggleBtn').textContent = theme === 'dark' ? 'Day Mode' : 'Dark Mode';
+      document.getElementById('themeStatus').textContent = `Theme: ${theme === 'dark' ? 'Dark' : 'Day'}`;
+      cy.style(buildCyStyle());
+    }
+
+    function addLog(msg) {
+      const el = document.createElement('div');
+      el.className = 'log-item';
+      el.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+      document.getElementById('logList').prepend(el);
+    }
+
+    async function api(url, opts = {}) {
+      const resp = await fetch(url, {
+        headers: { 'Content-Type': 'application/json' },
+        ...opts
+      });
+      if (!resp.ok) {
+        const txt = await resp.text();
+        try {
+          const parsed = JSON.parse(txt);
+          if (parsed && parsed.detail) throw new Error(parsed.detail);
+        } catch (e) {
+          if (e.message && !txt.startsWith('{')) throw e;
+        }
+        throw new Error(txt || resp.statusText);
+      }
+      return resp.json();
+    }
+
+    function renderEntityList() {
+      const list = document.getElementById('entityList');
+      const filter = (document.getElementById('entityFilter').value || '').toLowerCase();
+      list.innerHTML = '';
+      const nodes = Object.values((currentCase && currentCase.nodes) || {})
+        .filter(n => !filter || n.value.toLowerCase().includes(filter) || n.type.toLowerCase().includes(filter))
+        .sort((a, b) => a.type.localeCompare(b.type) || a.value.localeCompare(b.value));
+
+      document.getElementById('entityCountPill').textContent = String(nodes.length);
+      nodes.forEach(n => {
+        const row = document.createElement('div');
+        row.className = 'entity-row' + (n.id === selectedNodeId ? ' active' : '');
+        row.innerHTML = `<span class="val" title="${n.value}">${n.label}</span><span class="pill">${n.type}</span>`;
+        row.onclick = () => {
+          const cyNode = cy.getElementById(n.id);
+          if (cyNode) {
+            cy.$('node').unselect();
+            cyNode.select();
+            cy.animate({ center: { eles: cyNode } }, { duration: 200 });
+          }
+          showNodeInspector(n);
+        };
+        list.appendChild(row);
+      });
+    }
+
+    function renderGraph(payload) {
+      currentCase = payload.case;
+      const nodes = Object.values(currentCase.nodes || {});
+      const edges = Object.values(currentCase.edges || {});
+
+      const elements = [
+        ...nodes.map(n => ({
+          data: {
+            id: n.id,
+            label: `${n.label}`,
+            shape: NODE_SHAPES[n.type] || 'ellipse'
+          }
+        })),
+        ...edges.map(e => ({
+          data: {
+            id: e.id,
+            source: e.source,
+            target: e.target,
+            label: e.label
+          }
+        }))
+      ];
+
+      cy.elements().remove();
+      cy.add(elements);
+      const layoutName = document.getElementById('layoutSelect').value;
+      cy.layout({ name: layoutName, animate: true, animationDuration: 250 }).run();
+
+      document.getElementById('statsText').textContent = `Nodes: ${nodes.length} | Edges: ${edges.length}`;
+      renderEntityList();
+
+      if (selectedNodeId && currentCase.nodes[selectedNodeId]) {
+        showNodeInspector(currentCase.nodes[selectedNodeId]);
+      } else {
+        selectedNodeId = null;
+        document.getElementById('noSelection').style.display = 'block';
+        document.getElementById('nodePanel').style.display = 'none';
+      }
+    }
+
+    function showNodeInspector(node) {
+      selectedNodeId = node.id;
+      renderEntityList();
+      document.getElementById('noSelection').style.display = 'none';
+      document.getElementById('nodePanel').style.display = 'block';
+      document.getElementById('nodeTitle').textContent = `[${node.type}] ${node.value}`;
+      document.getElementById('nodeMeta').textContent = `ID: ${node.id} | Source: ${node.source_transform}`;
+      const propsEl = document.getElementById('nodeProps');
+      if (Object.keys(node.properties || {}).length) {
+        propsEl.style.display = 'block';
+        propsEl.textContent = JSON.stringify(node.properties, null, 2);
+      } else {
+        propsEl.style.display = 'none';
+      }
+
+      const list = document.getElementById('transformList');
+      list.innerHTML = '';
+      const applicable = allTransforms.filter(t => t.input_types.includes('*') || t.input_types.includes(node.type));
+      applicable.forEach(t => {
+        const btn = document.createElement('button');
+        btn.className = 'transform-btn';
+        btn.title = t.description;
+        const tags = [t.category];
+        if (t.requires_tor) tags.push('Tor');
+        if (t.requires_llm) tags.push('AI');
+        btn.innerHTML = `<span>${t.name}</span><span class="pill">${tags.join(' · ')}</span>`;
+        btn.onclick = () => runTransform(node.id, t.id);
+        list.appendChild(btn);
+      });
+    }
+
+    async function runTransform(nodeId, transformId) {
+      addLog(`Running ${transformId} on ${nodeId}`);
+      try {
+        const model = document.getElementById('modelSelect').value;
+        const data = await api(`/api/cases/${currentCaseId}/transform`, {
+          method: 'POST',
+          body: JSON.stringify({ node_id: nodeId, transform_id: transformId, options: { model } })
+        });
+        renderGraph(data);
+        (data.results || []).forEach(r => {
+          if (r.error) addLog(`${r.transform_id} error: ${r.error}`);
+          else addLog(`${r.transform_id}: +${r.merged.new_nodes} nodes, +${r.merged.new_edges} edges`);
+        });
+      } catch (err) {
+        addLog(`Transform failed: ${err.message}`);
+      }
+    }
+
+    cy.on('tap', 'node', evt => {
+      const id = evt.target.id();
+      if (currentCase && currentCase.nodes[id]) showNodeInspector(currentCase.nodes[id]);
+    });
+
+    cy.on('dbltap', 'node', evt => {
+      runTransform(evt.target.id(), '__all_safe__');
+    });
+
+    async function loadCases(selectId = null) {
+      const data = await api('/api/cases');
+      const sel = document.getElementById('caseSelect');
+      sel.innerHTML = '';
+      if (data.cases.length === 0) {
+        const created = await api('/api/cases', { method: 'POST', body: JSON.stringify({ name: 'Default Case' }) });
+        currentCaseId = created.case.case_id;
+        await loadCases(currentCaseId);
+        renderGraph(created);
+        return;
+      }
+      data.cases.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.case_id;
+        opt.textContent = `${c.name} (${c.node_count})`;
+        sel.appendChild(opt);
+      });
+      currentCaseId = selectId || data.cases[0].case_id;
+      sel.value = currentCaseId;
+      renderGraph(await api(`/api/cases/${currentCaseId}`));
+    }
+
+    async function init() {
+      applyTheme(localStorage.getItem('robin_theme') || 'dark');
+
+      const health = await api('/api/health');
+      entityTypes = health.entity_types || {};
+      const typeSel = document.getElementById('seedType');
+      Object.entries(entityTypes).forEach(([k, v]) => {
+        const opt = document.createElement('option');
+        opt.value = k;
+        opt.textContent = v.label;
+        typeSel.appendChild(opt);
+      });
+
+      document.getElementById('torBadge').textContent = health.tor_available ? 'Tor: Ready' : 'Tor: Offline';
+      document.getElementById('txBadge').textContent = `Transforms: ${health.transform_count}`;
+
+      const modelSel = document.getElementById('modelSelect');
+      (health.models || []).forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m;
+        opt.textContent = m;
+        if (m === health.default_model) opt.selected = true;
+        modelSel.appendChild(opt);
+      });
+
+      const txData = await api('/api/transforms');
+      allTransforms = txData.transforms || [];
+
+      const mcpData = await api('/api/mcp-info');
+      document.getElementById('mcpCommand').textContent = `cd ${mcpData.cwd} && ${mcpData.command}`;
+      document.getElementById('mcpToolsList').textContent = `Tools (${mcpData.tools.length}): ${mcpData.tools.join(', ')}`;
+
+      const invData = await api('/api/robin-investigations');
+      const invSel = document.getElementById('robinInvSelect');
+      (invData.investigations || []).forEach(i => {
+        const opt = document.createElement('option');
+        opt.value = i.filename;
+        opt.textContent = `${i.query} (${i.results_count})`;
+        invSel.appendChild(opt);
+      });
+
+      await loadCases();
+    }
+
+    document.getElementById('themeToggleBtn').onclick = () => {
+      const current = document.documentElement.getAttribute('data-theme') || 'dark';
+      applyTheme(current === 'dark' ? 'day' : 'dark');
+    };
+    document.getElementById('entityFilter').oninput = renderEntityList;
+    document.getElementById('caseSelect').onchange = async e => {
+      currentCaseId = e.target.value;
+      renderGraph(await api(`/api/cases/${currentCaseId}`));
+    };
+    document.getElementById('newCaseBtn').onclick = async () => {
+      const name = prompt('New case name:', 'New Investigation');
+      if (!name) return;
+      const created = await api('/api/cases', { method: 'POST', body: JSON.stringify({ name }) });
+      await loadCases(created.case.case_id);
+    };
+    document.getElementById('addSeedBtn').onclick = async () => {
+      const val = document.getElementById('seedInput').value.trim();
+      const type = document.getElementById('seedType').value;
+      if (!val) return;
+      const data = await api(`/api/cases/${currentCaseId}/nodes`, {
+        method: 'POST',
+        body: JSON.stringify({ value: val, type })
+      });
+      document.getElementById('seedInput').value = '';
+      renderGraph(data);
+      showNodeInspector(data.node);
+    };
+    document.getElementById('seedInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') document.getElementById('addSeedBtn').click();
+    });
+    document.getElementById('deleteNodeBtn').onclick = async () => {
+      if (!selectedNodeId) return;
+      const data = await api(`/api/cases/${currentCaseId}/nodes/${encodeURIComponent(selectedNodeId)}`, { method: 'DELETE' });
+      selectedNodeId = null;
+      renderGraph(data);
+    };
+    document.getElementById('runAllSafeBtn').onclick = () => {
+      if (selectedNodeId) runTransform(selectedNodeId, '__all_safe__');
+    };
+    document.getElementById('autoInvBtn').onclick = async () => {
+      if (!selectedNodeId) return;
+      addLog(`Auto-Pivot (2 hops) on ${selectedNodeId}`);
+      const data = await api(`/api/cases/${currentCaseId}/auto-investigate`, {
+        method: 'POST',
+        body: JSON.stringify({ node_id: selectedNodeId, max_hops: 2, max_transforms: 12 })
+      });
+      renderGraph(data);
+      addLog(`Auto-Pivot ran ${data.executed.length} transforms.`);
+    };
+    document.getElementById('aiSummarizeBtn').onclick = async () => {
+      const out = document.getElementById('aiOutput');
+      out.textContent = 'Running AI Copilot...';
+      try {
+        const data = await api(`/api/cases/${currentCaseId}/ai-summarize`, {
+          method: 'POST',
+          body: JSON.stringify({
+            model: document.getElementById('modelSelect').value,
+            question: document.getElementById('aiQuestion').value
+          })
+        });
+        const applied = data.applied || [];
+        if (applied.length > 0) {
+          renderGraph(data);
+          applied.forEach(a => addLog(`AI ${a.op}: ${a.node_id || a.edge_id || a.transform_id || ''}`));
+          out.textContent = `${data.answer}\n\n[Applied ${applied.length} graph action(s)]`;
+        } else {
+          out.textContent = data.answer;
+        }
+      } catch (err) {
+        out.textContent = 'Error: ' + err.message;
+      }
+    };
+    document.getElementById('offlineReportBtn').onclick = async () => {
+      const out = document.getElementById('aiOutput');
+      const resp = await fetch(`/api/cases/${currentCaseId}/export?fmt=markdown`);
+      out.textContent = await resp.text();
+    };
+    document.getElementById('importRobinBtn').onclick = async () => {
+      const filename = document.getElementById('robinInvSelect').value;
+      if (!filename) return;
+      const data = await api(`/api/cases/${currentCaseId}/import-robin`, {
+        method: 'POST',
+        body: JSON.stringify({ filename })
+      });
+      renderGraph(data);
+      addLog(`Imported ${filename}: +${data.imported.new_nodes} nodes, +${data.imported.new_edges} edges.`);
+    };
+    document.getElementById('layoutSelect').onchange = () => {
+      cy.layout({ name: document.getElementById('layoutSelect').value, animate: true }).run();
+    };
+    document.getElementById('fitBtn').onclick = () => cy.fit();
+    document.getElementById('zoomInBtn').onclick = () => cy.zoom(cy.zoom() * 1.2);
+    document.getElementById('zoomOutBtn').onclick = () => cy.zoom(cy.zoom() * 0.8);
+    document.getElementById('exportMdBtn').onclick = () => window.open(`/api/cases/${currentCaseId}/export?fmt=markdown`, '_blank');
+    document.getElementById('exportGmlBtn').onclick = () => window.open(`/api/cases/${currentCaseId}/export?fmt=graphml`, '_blank');
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.onclick = () => {
+        document.querySelectorAll('.tab, .tab-body').forEach(el => el.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+      };
+    });
+
+    init().catch(err => addLog('Init error: ' + err.message));
+  </script>
+</body>
+</html>
