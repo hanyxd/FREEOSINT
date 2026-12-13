@@ -1,7 +1,5 @@
 name: PR Checks
 
-# The only gate before main: every push to main publishes a GitHub release and
-# a :latest Docker image.
 on:
   # Any branch except main, so a feature branch is checked before a PR exists.
   push:
@@ -34,7 +32,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          pip install pyflakes
+          pip install -r tests/requirements.txt
 
       - name: Compile every module
         run: python -m compileall -q .
@@ -107,3 +105,6 @@ jobs:
         # Stdlib unittest on purpose: users install from requirements.txt, so the
         # tests add no test-runner dependency to it.
         run: python -m unittest discover -s tests -t . -v
+
+      - name: Offline Source Desk in Chrome
+        run: python -m unittest tests.source_desk_browser -v

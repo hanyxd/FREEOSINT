@@ -1,127 +1,47 @@
-<div align="center">
-   <img src="freeosint_logo.svg" alt="Logo" width="300">
-   <h1>FREEOSINT</h1>
-   <p>A new AI-powered OSINT tool for open-source intelligence investigations.</p>
-</div>
+# FREEOSINT
 
----
+**Compare public sources, explain what changed, and keep the evidence with your conclusion.**
 
-## About FREEOSINT
+[Download Source Desk](https://github.com/hanyxd/FREEOSINT/raw/refs/heads/main/static/source-desk.html) · [Streamlit app](#streamlit-app) · [Troubleshooting](TROUBLESHOOTING.md) · [Contribute](CONTRIBUTING.md)
 
-FREEOSINT is an AI-powered OSINT tool built for open-source intelligence research and investigations. It helps you gather, analyze, and document findings using LLMs, Tor routing, web scraping, and structured investigation reporting.
+**Did the Harbor Line open on June 1?** The poster says yes. A photo shows a ferry leaving the pier that morning. Read the service bulletin and the passenger log before you decide what actually opened.
 
-This is **FREEOSINT** — not Robin. It is its own independent tool with its own configuration, models, and workflow.
+[![Source Desk showing four fictional sources and the May 29 bulletin that challenges the advertised opening date](.github/assets/source-desk.png)](static/source-desk.html)
 
----
+## Try the example offline
 
-## Features
+1. Save [`source-desk.html`](static/source-desk.html) with GitHub’s **Download raw file** button and open it in a modern browser. If you see the source code, save the file with the `.html` extension.
+2. Select **Photograph from Pier 4**. Does the photo prove that passengers were on board? Choose **Supports**, **Challenges** or **Context** and write down why.
+3. Check the log, edit the conclusion, then select **Export**. Choose Markdown for a report, print for a PDF, or JSON to reopen your work later.
 
-- **AI-powered analysis** — LLM-driven query refinement, result filtering, and investigation summaries
-- **Tor integration** — Route searches and scrapes through Tor for dark web and onion access
-- **Multi-model support** — OpenAI, Claude, Gemini, Mistral, OpenRouter, Ollama, or any OpenAI-compatible API provider
-- **Web UI** — Streamlit-based interface for interactive investigations
-- **MCP support** — Run as an MCP server from any MCP-capable agent
-- **Conversational follow-ups** — Ask follow-up questions about past investigations without re-running searches
-- **One-click pivots** — Suggested follow-up queries surfaced from findings
-- **Docker-ready** — Clean, isolated deployment with Docker
+Use **New review** to check your own claim. Add up to 100 documents with dates, citations and excerpts. The labels reflect your judgment. Source Desk never assigns a verdict by counting votes.
 
----
+**One file, no account, no API key.** Source Desk runs in your browser without network access. It treats references as text and keeps edits in memory. Export JSON before closing the tab. **Open** reads Source Desk JSON only. Anyone with an exported file can read its contents.
 
-## ⚠️ Disclaimer
+## Streamlit app
 
-> This tool is intended for educational and lawful investigative purposes only. Accessing or interacting with certain content may be illegal depending on your jurisdiction. The author is not responsible for any misuse of this tool or the data gathered using it.
->
-> Use responsibly and at your own risk. Ensure you comply with all relevant laws and institutional policies before conducting OSINT investigations.
+The optional Streamlit app supports model-assisted reports, saved investigations and follow-up questions. It also offers the offline HTML download when no model is configured. The repository includes a graph view and an MCP server for compatible clients. These are separate from Source Desk.
 
----
+### Run the Streamlit app with Docker
 
-## Installation
+From a local checkout, copy [`.env.example`](.env.example) to `.env` if you do not have one yet. Configure the provider you use. The image includes Tor, so the Docker setup needs no separate host installation.
 
-### Prerequisites
-
-Tor is required for dark web searches:
-
-```bash
-sudo apt install tor        # Linux / WSL
-brew install tor           # macOS
-```
-
-Confirm Tor is running before starting FREEOSINT.
-
-### API keys
-
-Create a `.env` file with at least one API key:
-
-```bash
-cp .env.example .env
-# Edit .env and add your key
-```
-
-Supported keys: `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GOOGLE_API_KEY`, `MISTRAL_API_KEY`, `OPENROUTER_API_KEY`, or `CUSTOM_API_KEY` for any OpenAI-compatible provider.
-
-For Ollama, no key is needed — it defaults to `http://host.docker.internal:11434`.
-
-### Docker (recommended)
-
-```bash
+```sh
+docker build -t freeosint:latest .
 docker run --rm \
-   -v "$(pwd)/.env:/app/.env" \
-   --add-host=host.docker.internal:host-gateway \
-   -p 8501:8501 \
-   freeosint:latest
+  --env-file .env \
+  --add-host=host.docker.internal:host-gateway \
+  -v freeosint-investigations:/app/investigations \
+  -p 127.0.0.1:8501:8501 \
+  freeosint:latest
 ```
 
-Build your own image:
+Open [localhost:8501](http://localhost:8501). The named volume keeps reports across restarts. If your existing reports are in another volume, reuse its name. For local models and provider settings, see [configuration](.env.example) and [troubleshooting](TROUBLESHOOTING.md).
 
-```bash
-docker build -t freeosint .
-```
+The Streamlit app can make network requests. Hosted models can receive your inputs and source material, and providers may charge for usage. Keep API keys and private reports out of issues and commits. Use public material responsibly, respect permissions, and check generated claims against original documents.
 
-Open `http://localhost:8501` in your browser.
+## Get involved
 
----
+If this helped you check a claim, **star FREEOSINT** so you can find it again. A useful first contribution is a short fictional example where two documents disagree. [Suggest one or report a bug](https://github.com/hanyxd/FREEOSINT/issues/new/choose).
 
-## Configuration
-
-Edit `.env` to set your API key, base URL, and model:
-
-```
-CUSTOM_API_BASE_URL=https://integrate.api.nvidia.com/v1
-CUSTOM_API_KEY=your-key-here
-CUSTOM_API_MODEL=meta/llama-3.3-70b-instruct
-```
-
-For more options see `.env.example`.
-
----
-
-## MCP Server
-
-FREEOSINT can run as an MCP server so any MCP-capable agent can use it:
-
-```bash
-docker run -i --rm -v freeosint-investigations:/app/investigations freeosint:latest mcp
-```
-
-Examples for Claude Code, Codex, Claude Desktop, Hermes, and OpenClaw are in the project docs.
-
----
-
-## File structure
-
-- `config.py` — runtime configuration and model registry
-- `scrape.py` — web scraping with Tor support
-- `search.py` — search engine integration
-- `pipeline.py` — investigation orchestration
-- `llm.py` / `llm_utils.py` — LLM provider abstraction
-- `ui.py` / `web_app.py` — Streamlit web interface
-- `mcp_server.py` — MCP server entry point
-- `store.py` — investigation report storage
-- `graph_osint/` — graph-based OSINT transforms
-- `tests/` — test suite
-
----
-
-## License
-
-MIT License. See [LICENSE](LICENSE).
+See the [contribution guide](CONTRIBUTING.md) for local checks and the [MIT license](LICENSE) for reuse. FREEOSINT builds on [Robin](https://github.com/apurvsinghgautam/robin) by Apurv Singh Gautam. Some existing configuration variables and tool names retain the `ROBIN_` and `robin_` prefixes for compatibility.

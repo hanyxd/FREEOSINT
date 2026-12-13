@@ -3,5 +3,7 @@ runOnSave = true
 
 [theme]
 base="dark"
-backgroundColor="#000000"
-secondaryBackgroundColor="#222222"
+primaryColor="#5ee5c0"
+backgroundColor="#0b222c"
+secondaryBackgroundColor="#132f39"
+textColor="#f1f8f8"

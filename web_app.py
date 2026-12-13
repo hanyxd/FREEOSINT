@@ -1,4 +1,4 @@
-"""Robin Graph OSINT Web Server — Free, AI-native Maltego-style workbench."""
+"""FREEOSINT graph workspace."""
 
 from __future__ import annotations
 
@@ -14,8 +14,8 @@ from fastapi.staticfiles import StaticFiles
 from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel
 
-import graph_osint.transforms  # noqa: F401  (registers all transform packs)
-from graph_osint import ENTITY_TYPES, GraphEngine, detect_entity_type, get_registry
+import graph_osint.transforms  # registers all transform packs
+from graph_osint import ENTITY_TYPES, GraphEngine, detect_entity_type
 from health import check_tor_proxy
 from llm import get_llm
 from llm_utils import default_model, get_model_choices, response_text
@@ -26,7 +26,7 @@ STATIC_DIR = BASE_DIR / "static"
 
 app = FastAPI(title="FREEOSINT", version="1.0.0")
 engine = GraphEngine(BASE_DIR / "investigations" / "graphs")
-registry = get_registry()
+registry = graph_osint.get_registry()
 
 if STATIC_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")

@@ -4,7 +4,6 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-import graph_osint.transforms  # noqa: F401
 from graph_osint import GraphEngine, detect_entity_type, get_registry, make_node_id
 from graph_osint.models import EntityNode
 from web_app import app

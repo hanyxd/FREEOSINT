@@ -40,7 +40,7 @@ def _render_pipeline_error(stage: str, err: Exception) -> None:
     elif any(t in lower_msg for t in ("temperature", "top_p", "top_k", "reasoning_effort",
                                       "thinking_budget", "unsupported parameter", "unknown parameter",
                                       "unexpected keyword", "not supported", "deprecated parameter")):
-        hints = ["- The selected model rejected a request setting. Update Robin and its "
+        hints = ["- The selected model rejected a request setting. Update FREEOSINT and its "
                  "provider dependencies, or choose another model.",
                  "- Current models can require their default sampling settings; changing the API key will not fix this error."]
     elif status in (402, 429) or any(t in lower_msg for t in ("rate limit", "rate_limit", "429", "quota",
@@ -51,16 +51,16 @@ def _render_pipeline_error(stage: str, err: Exception) -> None:
             "authentication", "unauthorized", "permission denied", "api_key` is not set", "user not found")):
         hints = ["- Confirm the selected provider's API key is set in your `.env` or shell, "
                  "is valid, and has access to this model.",
-                 "- Remove any spaces around the key and restart Robin after updating it."]
+                 "- Remove any spaces around the key and restart FREEOSINT after updating it."]
     elif "retired" in lower_msg or ((status == 404 or "model_not_found" in lower_msg)
                                     and any(t in lower_msg for t in ("deprecated", "shut down", "shutdown"))):
         hints = ["- The provider has retired this model. Select an active model from the sidebar.",
-                 "- Restarting or refreshing cannot restore a retired model. Update Robin if it still appears in the picker."]
+                 "- Restarting or refreshing cannot restore a retired model. Update FREEOSINT if it still appears in the picker."]
     elif any(t in lower_msg for t in ("model_not_found", "model not found", "does not exist")):
-        hints = ["- Refresh the model list or restart Robin, then select a model your provider currently serves."]
+        hints = ["- Refresh the model list or restart FREEOSINT, then select a model your provider currently serves."]
     elif status == 400:
         hints = ["- The provider rejected the request. Check the error above for the setting "
-                 "or input it rejected; update Robin and its provider dependencies if needed."]
+                 "or input it rejected; update FREEOSINT and its provider dependencies if needed."]
     else:
         hints = ["- Check the provider error above. Retry or choose another model if the provider is unavailable."]
 
@@ -107,8 +107,8 @@ def cached_scrape_multiple(filtered: list, threads: int, content_chars: int):
 
 
 st.set_page_config(
-    page_title="Robin: AI-Powered Dark Web OSINT Tool",
-    page_icon="🕵️‍♂️",
+    page_title="FREEOSINT · Research workspace",
+    page_icon="🔎",
     initial_sidebar_state="expanded",
 )
 
@@ -129,12 +129,22 @@ st.markdown(
 )
 
 
-st.sidebar.title("Robin")
-st.sidebar.text("AI-Powered Dark Web OSINT Tool")
-st.sidebar.markdown(
-    """Made by [Apurv Singh Gautam](https://www.linkedin.com/in/apurvsinghgautam/)"""
-)
-st.sidebar.subheader("Settings")
+st.sidebar.title("FREEOSINT")
+st.sidebar.caption("Based on [Robin](https://github.com/apurvsinghgautam/robin) by Apurv Singh Gautam")
+_SOURCE_DESK = Path(__file__).parent / "static" / "source-desk.html"
+
+
+def _download_source_desk():
+    st.download_button(
+        "Download Source Desk",
+        data=_SOURCE_DESK.read_bytes(),
+        file_name=_SOURCE_DESK.name,
+        mime="text/html",
+        on_click="ignore",
+    )
+    st.caption("Open the HTML file in your browser. The example and editor work offline.")
+
+
 def _env_is_set(value) -> bool:
     return bool(value and str(value).strip() and "your_" not in str(value))
 
@@ -166,6 +176,12 @@ default_model_index = (model_options.index(default_model(model_options))
                        if model_options else 0)
 
 if not model_options:
+    st.title("Review sources offline")
+    st.write("Compare conflicting accounts, add your notes and export a report. "
+             "Source Desk includes a fictional example and needs no model or API key.")
+    _download_source_desk()
+    st.divider()
+    st.subheader("Model settings")
     # Distinguish "nothing configured" from "configured but unreachable": a
     # good key with an unreachable provider is a different fix.
     try:
@@ -186,18 +202,22 @@ if not model_options:
         st.error(
             "⛔ **`.env` is a folder, not a file, so no API keys were loaded.**\n\n"
             "Docker creates an empty folder when the `.env` you mount does not "
-            "exist yet. Stop Robin, delete that folder, create a `.env` file with "
-            "your API key in it (see `.env.example`), and start Robin again.\n\n"
+            "exist yet. Stop FREEOSINT, delete that folder, create a `.env` file with "
+            "your API key in it (see `.env.example`), and start FREEOSINT again.\n\n"
             "See TROUBLESHOOTING.md."
         )
     else:
-        st.error(
-            "⛔ **No LLM models available.**\n\n"
-            "No API keys or local providers are configured. "
-            "Set at least one in your `.env` file and restart Robin.\n\n"
-            "See TROUBLESHOOTING.md."
+        st.info(
+            "No model is configured yet. For model-assisted reports, configure "
+            "a provider in `.env` and restart FREEOSINT. "
+            "[Read the setup guide](https://github.com/hanyxd/FREEOSINT#streamlit-app)."
         )
     st.stop()
+
+with st.sidebar:
+    with st.expander("Offline source review"):
+        _download_source_desk()
+    st.subheader("Settings")
 
 model = st.sidebar.selectbox(
     "Select LLM Model",
@@ -420,7 +440,7 @@ else:
 
 _, logo_col, _ = st.columns(3)
 with logo_col:
-    st.image(".github/assets/robin_logo.png", width=200)
+    st.image("freeosint_logo.svg", width=156)
 
 with st.form("search_form", clear_on_submit=True):
     col_input, col_button = st.columns([10, 1])
@@ -715,7 +735,7 @@ if _do_run:
             [
                 "- The engines that responded returned nothing relevant to these terms.",
                 "- Try broader terms, or a different phrasing of the same question.",
-                "- Robin stops here on purpose rather than summarizing unrelated pages.",
+                "- FREEOSINT stops here on purpose rather than summarizing unrelated pages.",
             ],
         )
 

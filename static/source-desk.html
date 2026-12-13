@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Source Desk · FREEOSINT</title>
+<style>
+:root {
+  --ink: #132d37;
+  --muted: #536873;
+  --line: #dae2e4;
+  --teal: #007166;
+  --mint: #5ee5c0;
+  --dark: #0b222c;
+  --paper: #f2f5f5;
+  --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; color: var(--ink); background: var(--paper); font: 15px/1.5 system-ui, sans-serif }
+h1, h2, h3, p, blockquote { margin: 0; overflow-wrap: anywhere }
+button, input, textarea { font: inherit; color: inherit }
+button, .button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 14px;
+  border: 1px solid var(--line); background: white; border-radius: 8px; color: var(--ink);
+  font-size: 14px; font-weight: 600; line-height: 1.35; cursor: pointer;
+}
+button:hover, .button:hover { background: #eff7f6 }
+:focus-visible { outline: 3px solid #168ce4; outline-offset: 3px }
+button svg, .button svg, .icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
+.primary { color: #fff; background: var(--teal); border-color: transparent }
+.primary:hover { background: #035f56 }
+.flat { background: transparent; color: var(--muted); border-color: transparent; padding: 7px }
+.danger { color: #ad321a }
+.wrap { width: min(1140px, 91%); margin-inline: auto }
+.row { display: flex; align-items: center; gap: 10px }
+.between { justify-content: space-between }
+header { background: var(--dark); color: #f9ffff }
+nav { min-height: 74px; padding-block: 14px; flex-wrap: wrap }
+.brand { font-size: 19px; letter-spacing: 0.04em; font-weight: 800; gap: 9px }
+.brand svg { width: 34px; height: 34px; color: var(--mint) }
+.brand span { border-left: 1px solid #45606a; margin-left: 8px; padding-left: 17px; font-weight: 450; letter-spacing: 0; color: #cee0e3; font-size: 16px }
+nav button, .hero .flat { color: #eef7f8; background: transparent; border-color: #3b565f }
+nav button:hover, .hero .flat:hover { background: #203c46 }
+nav .primary { color: #052c29; background: var(--mint) }
+nav .primary:hover { background: #95f9dd }
+.hero { border-top: 1px solid #28434c; background: linear-gradient(100deg,#102c38 36%,#154551); overflow: hidden }
+.hero .wrap { position: relative; isolation: isolate; padding: 34px 0 38px }
+#harbor { position: absolute; z-index: -1; right: -30px; bottom: 0; height: 100%; width: 45%; max-height: 245px }
+.eyebrow { font: 600 12px/1.4 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--teal) }
+.hero .eyebrow { color: var(--mint) }
+#sample { font-size: 12px; color: #d5e7ea; border: 1px solid #54747c; padding: 2px 8px; border-radius: 5px }
+.claim { max-width: 66%; align-items: start; margin: 12px 0 20px; gap: 16px }
+h1 { font-size: clamp(28px, 3vw, 40px); font-weight: 640; letter-spacing: -0.038em; line-height: 1.24; text-wrap: balance }
+.claim button { flex: none; margin-top: 6px }
+#totals { gap: 22px; flex-wrap: wrap }
+#totals span { color: #e2ecee; font-size: 14px; gap: 7px }
+#totals strong { color: white; font-weight: 700 }
+[data-kind="Supports"] { --tone: #007061; --soft: #def7ee; --dot: #51dfb7 }
+[data-kind="Challenges"] { --tone: #9e4309; --soft: #fff0df; --dot: #ffad60 }
+[data-kind="Context"] { --tone: #465a94; --soft: #eaf0ff; --dot: #a1b8ff }
+#totals span::before { content: ''; height: 9px; width: 9px; border-radius: 50%; background: var(--dot) }
+main { padding-block: 28px }
+.grid { display: grid; grid-template-columns: minmax(0, 38fr) minmax(0, 62fr); gap: 22px; align-items: start }
+.panel { border-radius: 14px; background: white; border: 1px solid var(--line); box-shadow: 0 2px 5px #0c344407; min-width: 0 }
+h2 { font-size: 20px; letter-spacing: -0.025em; line-height: 1.35 }
+h3 { font-size: 15px }
+.list-heading { padding: 18px 20px; border-bottom: 1px solid var(--line) }
+#count { font: 14px var(--mono); border-radius: 6px; padding: 4px 7px; color: var(--muted); background: var(--paper) }
+#add { color: var(--teal); padding: 7px 10px }
+#sources { padding: 9px; display: grid; gap: 3px; max-height: max(390px, 60vh); overflow: auto }
+.source {
+  width: 100%; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; text-align: left;
+  padding: 16px 12px; gap: 11px; border-color: transparent; border-radius: 9px;
+}
+.source[aria-pressed=true] { background: #eef9f6; border-color: #52b8a3; box-shadow: inset 3px 0 var(--teal) }
+.index { font: 600 13px var(--mono); color: #536973; border: 1px solid var(--line); border-radius: 7px; padding-block: 8px; text-align: center; background: #f7f9f9 }
+.source[aria-pressed=true] .index { background: var(--teal); color: white; border-color: transparent }
+.item-title { display: -webkit-box; font-size: 15px; overflow: hidden; overflow-wrap: anywhere; -webkit-line-clamp: 2; -webkit-box-orient: vertical }
+time { display: block; margin-top: 4px; font-size: 13px; font-weight: 400; color: var(--muted) }
+.badge { font-size: 12px; padding: 5px 8px; border-radius: 6px; background: var(--soft); color: var(--tone) }
+#detail, #conclusion { padding: 24px 28px }
+#detail h2 { font-size: 25px; margin: 6px 0 4px }
+#citation, .hint { color: var(--muted); font-size: 14px }
+blockquote {
+  margin-block: 22px; padding: 18px 22px; font-family: Georgia, 'Liberation Serif', serif; font-size: 22px;
+  line-height: 1.45; color: #153c41; background: #f0f8f7; border-left: 3px solid #22a78c;
+  border-radius: 0 8px 8px 0; white-space: pre-wrap;
+}
+fieldset { margin: 0; padding: 0; border: none; min-width: 0 }
+legend, label { display: block; padding: 0; font-size: 14px; font-weight: 620; margin-bottom: 7px }
+#kinds { display: flex; gap: 8px; flex-wrap: wrap }
+#kinds button { padding: 8px 12px; color: var(--muted); font-size: 13px; gap: 6px }
+#kinds button[aria-pressed=true] { color: var(--tone); background: var(--soft); border-color: currentColor }
+#kinds svg { width: 16px; height: 16px }
+.notes { margin-top: 20px }
+input, textarea { width: 100%; border-radius: 8px; padding: 10px 12px; background: white; border: 1px solid #c6d3d6; min-width: 0; font-size: 15px; font-weight: 400 }
+textarea { resize: vertical; display: block; min-height: 80px; field-sizing: content; max-height: 320px }
+#conclusion { margin-top: 22px }
+#conclusion label { font-size: 19px; letter-spacing: -0.02em }
+#empty { padding: 55px 25px; text-align: center }
+#empty p { margin: 12px 0 18px }
+footer { padding: 22px 0 10px; flex-wrap: wrap }
+footer .row { gap: 6px }
+footer button { text-decoration: underline }
+dialog { border: 1px solid var(--line); border-radius: 15px; width: min(490px, 94%); padding: 26px; color: var(--ink) }
+dialog::backdrop { background: #06171ec2 }
+dialog h2 { margin-bottom: 18px }
+dialog label { margin: 16px 0 0 }
+dialog input, dialog textarea { margin-top: 5px }
+.actions { margin-top: 22px; justify-content: end; flex-wrap: wrap }
+.actions .danger { margin-right: auto }
+#export button { margin-top: 12px; width: 100%; padding-block: 12px }
+#export .flat { margin-top: 8px }
+#status { font-size: 13px }
+#printout { display: none }
+@media (max-width: 1000px) {
+  .wrap { width: 94% }
+  .grid { grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: 14px }
+  .source { grid-template-columns: 30px minmax(0, 1fr); gap: 8px; padding: 10px }
+  .badge { grid-column: 2; justify-self: start }
+  #harbor { opacity: 0.75; right: -6% }
+  #detail, #conclusion { padding: 20px }
+}
+@media (max-width: 760px) {
+  .wrap { width: 92% }
+  nav { gap: 16px !important }
+  .brand { font-size: 17px }
+  nav .row:last-child { gap: 7px; flex-wrap: wrap }
+  nav button { padding: 8px 10px; font-size: 13px }
+  .hero .wrap { padding: 23px 0 26px }
+  .claim { max-width: 100% }
+  .claim button { margin: 0 }
+  #harbor { display: none }
+  #totals { gap: 8px 12px }
+  #totals span { font-size: 13px; gap: 5px }
+  main { padding-block: 16px }
+  .grid { display: block }
+  .list-heading { padding: 13px 15px }
+  #sources { display: flex; overflow-x: auto; padding: 9px; gap: 8px; scroll-snap-type: x proximity }
+  .source { flex: 0 0 min(245px, 78%); scroll-snap-align: center; border-color: var(--line) }
+  #detail, #empty, #conclusion { margin-top: 16px; padding: 16px }
+  #detail h2 { font-size: 22px }
+  blockquote { font-size: 20px; padding: 14px; margin-block: 16px }
+  #kinds button { padding: 8px; gap: 4px }
+  input, textarea { font-size: 16px }
+}
+@media print {
+  header, main, dialog { display: none !important }
+  body { background: white; color: black }
+  @page { margin: 16mm }
+  #printout { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font: 11pt/1.45 Georgia, serif }
+  #printout h1, #printout h2 { font: bold 14pt system-ui, sans-serif; break-after: avoid; margin: 14pt 0 4pt }
+  #printout h1 { font-size: 20pt; margin-top: 0 }
+  #printout p { margin-bottom: 4pt }
+  #printout small { display: block; font: 10pt system-ui, sans-serif; margin-bottom: 5pt; color: #36545b; break-after: avoid }
+}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="pencil" viewBox="0 0 24 24"><path d="M3 21l5-1L21 7l-4-4L4 16zM14 6l4 4"/></symbol>
+    <symbol id="folder" viewBox="0 0 24 24"><path d="M3 18V5h6l3 3h8v3M3 19l3-8h16l-3 8z"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></symbol>
+  </defs>
+</svg>
+<header>
+  <nav class="wrap row between" aria-label="Review">
+    <div class="brand row">
+      <svg class="icon" viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="13" cy="13" r="10.5" stroke-width="2.6"/><path d="m21 21 8 8" stroke-width="3.5"/>
+        <path d="m7 14 5-5 6 6-5 3z" opacity=".7"/>
+        <g fill="currentColor"><circle cx="7" cy="14" r="1"/><circle cx="12" cy="9" r="1"/><circle cx="18" cy="15" r="1"/><circle cx="13" cy="18" r="1"/></g>
+      </svg>
+      FREEOSINT <span>Source Desk</span>
+    </div>
+    <div class="row">
+      <button id="open"><svg aria-hidden="true"><use href="#folder"/></svg>Open</button>
+      <input type="file" accept=".json,application/json" id="file" hidden>
+      <button id="new"><svg aria-hidden="true"><use href="#plus"/></svg>New review</button>
+      <button class="primary" id="save"><svg aria-hidden="true"><use href="#download"/></svg>Export</button>
+    </div>
+  </nav>
+  <div class="hero">
+    <div class="wrap">
+      <svg id="harbor" viewBox="0 0 500 210" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+        <defs>
+          <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+            <path d="M32 0H0V32" fill="none" stroke="#7ae1cd" opacity=".18"/>
+          </pattern>
+          <linearGradient id="sun" x2="0" y2="1">
+            <stop stop-color="#ffce8c"/><stop offset="1" stop-color="#ff8967"/>
+          </linearGradient>
+          <pattern id="windows" width="13" height="10" patternUnits="userSpaceOnUse">
+            <rect width="9" height="7" rx="1" fill="#14363f"/>
+          </pattern>
+        </defs>
+        <rect width="500" height="210" fill="url(#grid)"/>
+        <circle cx="337" cy="111" r="72" fill="url(#sun)"/>
+        <path d="M70 161v-23h28v-25h9v-11h17v34h25V93h28v34h28v-18h13v15h30v-23h34v33h67v-9h34v-14h12V75h15V62h8v13h16v34h15v23h22v30" fill="#245f68"/>
+        <g fill="none" stroke="#77babb" stroke-width="1.6">
+          <path d="M32 141H500M73 88Q16 138 0 137m76-49q128 98 348-17 40 50 76 54M74 81v80M80 81v80M421 62v101M428 62v101"/>
+          <path d="M51 105v36m53-33v33m29-21v21m29-13v13m30-8v8m32-6v6m33-9v9m33-15v15m32-25v25m32-38v38m32-52v52m67-40v40m23-25v25"/>
+        </g>
+        <g stroke="#b4ddd6" fill="none" stroke-linecap="round" stroke-width="2">
+          <path d="M168 48q7 0 11 6 3-7 10-9m28 26q6 0 9 5 3-6 9-7m158-35q4 0 7 4 4-5 8-5"/>
+        </g>
+        <path d="M0 162h500v48H0z" fill="#104554"/>
+        <g fill="none" stroke="#5cbfaf" stroke-linecap="round">
+          <path d="M6 170h79m-39 14h108M27 199h53m283-11h61m-34-18h99m-44 11h20M96 196h87m35 6h102m-20-5h61m76 4h49"/>
+          <path d="M131 175h40m96 8h121m-44 14h51" stroke="#ffb582" stroke-width="2"/>
+        </g>
+        <g stroke="#0b303b" stroke-width="2" stroke-linejoin="round">
+          <path fill="#0a2b35" d="M125 149h242l-29 29H148z"/>
+          <path fill="#4fdfbc" d="M126 150h239l-9 9H134z"/>
+          <path fill="#dcf5e8" d="M155 149v-23h165l20 23z"/>
+          <path fill="url(#windows)" stroke="none" d="M166 130h151v9H166z"/>
+          <path fill="#a3dcd1" d="M186 125v-18h104l16 18z"/>
+          <path fill="#14363f" d="M199 112h81l6 7h-87z"/>
+          <path fill="#f08154" d="M202 106V90h18v16z"/>
+          <path d="M251 106V75m-9 10h19" fill="none"/>
+          <path fill="#66dcb8" d="M252 76h21l-6 5 6 5h-21z"/>
+        </g>
+        <path d="M96 178h247m-176 7h127m-110 6h77" stroke="#8bddcf" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <div class="row"><span class="eyebrow">Claim under review</span><span id="sample">Fictional example</span></div>
+      <div class="row claim"><h1 id="claim"></h1>
+        <button id="edit-claim" class="flat" aria-label="Edit claim"><svg aria-hidden="true"><use href="#pencil"/></svg></button>
+      </div>
+      <div id="totals" class="row" aria-live="polite"></div>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <noscript>Enable JavaScript to edit this offline review.</noscript>
+  <div class="grid">
+    <section class="panel" aria-labelledby="source-heading">
+      <div class="list-heading row between">
+        <div class="row"><h2 id="source-heading">Sources</h2><span id="count"></span></div>
+        <button id="add"><svg aria-hidden="true"><use href="#plus"/></svg>Add source</button>
+      </div>
+      <div id="sources"></div>
+      <template id="item">
+        <button class="source">
+          <span class="index"></span>
+          <span><span class="item-title"></span><time></time></span>
+          <span class="badge"></span>
+        </button>
+      </template>
+    </section>
+    <section class="panel" id="detail" aria-labelledby="source-title">
+      <div class="row between">
+        <p class="eyebrow" id="number"></p>
+        <button class="flat" id="edit"><svg aria-hidden="true"><use href="#pencil"/></svg>Edit source</button>
+      </div>
+      <h2 id="source-title"></h2>
+      <p id="citation"></p>
+      <blockquote id="excerpt"></blockquote>
+      <fieldset>
+        <legend>How does this source relate to the claim?</legend>
+        <div id="kinds">
+          <button data-kind="Supports"><svg aria-hidden="true"><use href="#check"/></svg>Supports</button>
+          <button data-kind="Challenges"><svg aria-hidden="true"><use href="#cross"/></svg>Challenges</button>
+          <button data-kind="Context"><svg aria-hidden="true"><use href="#info"/></svg>Context</button>
+        </div>
+      </fieldset>
+      <div class="notes">
+        <label for="note">Review notes</label>
+        <textarea id="note" rows="2" maxlength="4000" placeholder="What does the excerpt establish? What is still unclear?"></textarea>
+      </div>
+    </section>
+    <section class="panel" id="empty" hidden>
+      <h2>Start with one document</h2>
+      <p class="hint">Add an excerpt and its citation, then decide what it tells you about the claim.</p>
+      <button class="primary" id="first">Add first source</button>
+    </section>
+  </div>
+  <div class="panel" id="conclusion">
+    <label for="finding">Conclusion</label>
+    <textarea id="finding" maxlength="8000" rows="2" placeholder="Which sources carry the most weight? Include any remaining uncertainty."></textarea>
+  </div>
+  <footer class="row between hint">
+    <span id="status" role="status"></span>
+    <button class="flat" id="reset">Load example</button>
+  </footer>
+</main>
+<dialog id="claim-dialog" aria-labelledby="claim-heading">
+  <form method="dialog" id="claim-form">
+    <h2 id="claim-heading"></h2>
+    <label>Claim to check<input required maxlength="240" id="statement" autofocus></label>
+    <p class="hint" id="replace-hint">Export a JSON copy before replacing work you want to keep.</p>
+    <div class="actions row">
+      <button type="button" data-close>Cancel</button>
+      <button class="primary" id="apply-claim">Save claim</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="source-dialog" aria-labelledby="editor-heading">
+  <form method="dialog" id="source-form">
+    <h2 id="editor-heading"></h2>
+    <label>Document title<input required maxlength="160" id="title" autofocus></label>
+    <label>Publisher, link or reference<input required maxlength="500" id="reference"></label>
+    <label>Publication date (optional)<input type="date" id="date" min="0001-01-01" max="9999-12-31"></label>
+    <label>Excerpt<textarea required id="quote" maxlength="4000" rows="4"></textarea></label>
+    <div class="actions row">
+      <button type="button" class="flat danger" id="remove">Remove</button>
+      <button type="button" data-close>Cancel</button>
+      <button class="primary">Save source</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="export" aria-labelledby="export-heading">
+  <h2 id="export-heading">Export review</h2>
+  <p class="hint">The page keeps edits in memory. Save JSON to continue later with Open. All formats include your sources, notes and conclusion.</p>
+  <button class="primary" id="json">Save editable JSON</button>
+  <button id="markdown">Download Markdown</button>
+  <button id="print">Print or save PDF</button>
+  <button data-close class="flat">Cancel</button>
+</dialog>
+<div id="printout"></div>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const example = {
+  version: 1, sample: true, claim: 'The Harbor Line opened on June 1.',
+  finding: 'Passenger service began on June 8. The June 1 trip carried staff only. The launch poster gave the planned date, while the passenger log records the first public crossing.',
+  sources: [
+    {
+      title: 'Opening day poster', reference: 'Harbor Line · Spring campaign', date: '2026-05-12',
+      quote: 'All aboard on June 1! Join us at Pier 4 for the first public crossing of the Harbor Line.',
+      kind: 'Supports', note: 'The poster gives a date for the public opening. It was printed before the first crossing took place.'
+    },
+    {
+      title: 'Harbor service bulletin', reference: 'Bay Transit Authority · Bulletin 18', date: '2026-05-29',
+      quote: 'The June 1 crossing will be reserved for crew training. Passenger service will begin on June 8.',
+      kind: 'Challenges', note: 'This notice revises the date in the opening day poster. Check the passenger log to confirm the first public trip.'
+    },
+    {
+      title: 'Photograph from Pier 4', reference: 'Bay Gazette · Local news, page 3', date: '2026-06-01',
+      quote: 'The new Harbor Line ferry leaving Pier 4 shortly after sunrise on Monday.',
+      kind: 'Context', note: 'The caption places the ferry in the water but does not identify who was on board.'
+    },
+    {
+      title: 'First passenger log', reference: 'Port archive · Daily crossings, folio 47', date: '2026-06-08',
+      quote: 'First public departure at 07:30 from Pier 4. Forty-six passengers boarded for the crossing.',
+      kind: 'Challenges', note: 'This record documents passengers on board and identifies the trip as the first public departure.'
+    }
+  ]
+};
+const kinds = ['Supports', 'Challenges', 'Context'];
+const formatDate = value => value
+  ? new Date(value + 'T00:00:00Z').toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'})
+  : 'Undated';
+const ordinal = index => String(index + 1).padStart(2, '0');
+let review, selected, dirty = false;
+
+function changed(value = true) {
+  dirty = value;
+  byId('status').textContent = dirty
+    ? 'Unsaved changes · Export JSON to keep your work before closing.'
+    : 'Offline · No uploads or automatic saves. Export JSON to keep a copy.';
+}
+function loadReview(data, index = 0) {
+  review = data;
+  selected = index;
+  byId('finding').value = data.finding;
+  changed(false);
+  render();
+}
+function render() {
+  byId('claim').textContent = review.claim;
+  byId('harbor').style.visibility = review.sample ? 'visible' : 'hidden';
+  byId('sample').hidden = !review.sample;
+  document.querySelector('.claim').style.maxWidth = review.sample ? '' : '100%';
+  const {sources} = review;
+  byId('count').textContent = sources.length;
+  byId('totals').replaceChildren();
+  for (const kind of kinds) {
+    const total = document.createElement('span');
+    total.dataset.kind = kind;
+    total.className = 'row';
+    const count = document.createElement('strong');
+    count.textContent = sources.filter(source => source.kind === kind).length;
+    total.append(count, {Supports: 'in support', Challenges: 'against', Context: 'for context'}[kind]);
+    byId('totals').append(total);
+  }
+
+  byId('sources').replaceChildren();
+  byId('sources').hidden = !sources.length;
+  sources.forEach((source, index) => {
+    const item = byId('item').content.firstElementChild.cloneNode(true);
+    item.querySelector('.index').textContent = ordinal(index);
+    item.querySelector('.item-title').textContent = source.title;
+    item.querySelector('time').textContent = formatDate(source.date);
+    item.querySelector('.badge').textContent = source.kind;
+    item.dataset.kind = source.kind;
+    item.onclick = () => select(index);
+    byId('sources').append(item);
+  });
+  select(selected);
+}
+function select(index) {
+  selected = index;
+  const source = review.sources[index];
+  byId('detail').hidden = !source;
+  byId('empty').hidden = !!source;
+  if (!source) return;
+  const list = byId('sources');
+  Array.from(list.children).forEach((item, i) => item.setAttribute('aria-pressed', i === index));
+  const item = list.children[index].getBoundingClientRect();
+  const box = list.getBoundingClientRect();
+  if (list.scrollWidth > list.clientWidth) list.scrollLeft += item.left - box.left - 9;
+  if (item.bottom > box.bottom) list.scrollTop += item.bottom - box.bottom + 9;
+  if (item.top < box.top) list.scrollTop += item.top - box.top - 9;
+  byId('number').textContent = 'Source ' + ordinal(index);
+  byId('source-title').textContent = source.title;
+  byId('citation').textContent = source.reference + ' · ' + formatDate(source.date);
+  byId('excerpt').textContent = '“' + source.quote + '”';
+  byId('note').value = source.note;
+  for (const button of byId('kinds').children) {
+    button.setAttribute('aria-pressed', button.dataset.kind === source.kind);
+  }
+}
+for (const button of byId('kinds').children) {
+  button.onclick = () => {
+    review.sources[selected].kind = button.dataset.kind;
+    changed();
+    render();
+  };
+}
+byId('note').oninput = event => { review.sources[selected].note = event.target.value; changed(); };
+byId('finding').oninput = event => { review.finding = event.target.value; changed(); };
+document.querySelectorAll('[data-close]').forEach(button => {
+  button.onclick = () => button.closest('dialog').close();
+});
+const canReplace = () => !dirty || confirm('Discard the unsaved changes in this review?');
+window.addEventListener('beforeunload', event => {
+  if (dirty) { event.preventDefault(); event.returnValue = true; }
+});
+
+function validFields(fields) {
+  for (const field of fields) {
+    field.setCustomValidity(field.value.trim() ? '' : 'Please enter more than spaces.');
+    field.oninput = () => field.setCustomValidity('');
+    if (!field.reportValidity()) return false;
+  }
+  return true;
+}
+function claimDialog(fresh) {
+  byId('statement').value = fresh ? '' : review.claim;
+  byId('statement').setCustomValidity('');
+  byId('claim-heading').textContent = fresh ? 'New review' : 'Edit claim';
+  byId('apply-claim').textContent = fresh ? 'Start review' : 'Save claim';
+  byId('replace-hint').hidden = !fresh || !dirty;
+  byId('claim-form').onsubmit = event => {
+    event.preventDefault();
+    if (!validFields([byId('statement')])) return;
+    const claim = byId('statement').value.trim();
+    if (fresh) {
+      if (!canReplace()) return;
+      loadReview({version:1, sample:false, claim, finding:'', sources:[]});
+    } else {
+      review.claim = claim;
+      render();
+    }
+    changed();
+    byId('claim-dialog').close();
+  };
+  byId('claim-dialog').showModal();
+}
+byId('new').onclick = () => claimDialog(true);
+byId('edit-claim').onclick = () => claimDialog(false);
+byId('reset').onclick = () => { if (canReplace()) loadReview(structuredClone(example), 1); };
+
+function sourceDialog(editing) {
+  if (!editing && review.sources.length >= 100) return alert('Each review holds up to 100 sources.');
+  const source = editing ? review.sources[selected] : {kind:'Context', note:''};
+  const fields = ['title', 'reference', 'date', 'quote'];
+  for (const key of fields) {
+    byId(key).value = source[key] || '';
+    byId(key).setCustomValidity('');
+  }
+  byId('remove').hidden = !editing;
+  byId('editor-heading').textContent = editing ? 'Edit source' : 'Add source';
+  byId('source-form').onsubmit = event => {
+    event.preventDefault();
+    if (!validFields([byId('title'), byId('reference'), byId('quote')])) return;
+    for (const key of fields) source[key] = byId(key).value.trim();
+    if (!editing) selected = review.sources.push(source) - 1;
+    byId('source-dialog').close();
+    changed();
+    render();
+  };
+  byId('source-dialog').showModal();
+}
+byId('add').onclick = byId('first').onclick = () => sourceDialog(false);
+byId('edit').onclick = () => sourceDialog(true);
+byId('remove').onclick = () => {
+  if (!confirm('Remove this source and its review notes?')) return;
+  review.sources.splice(selected, 1);
+  selected = Math.max(0, Math.min(selected, review.sources.length - 1));
+  byId('source-dialog').close();
+  changed();
+  render();
+};
+
+// Treat a review as plain text. Only copy known fields and never visit a reference.
+function readReview(data) {
+  const invalid = () => { throw new Error('Invalid review'); };
+  function field(value, max, required = false) {
+    if (typeof value !== 'string' || value.length > max || (required && !value.trim())) invalid();
+    return value;
+  }
+  if (data.version !== 1 || typeof data.sample !== 'boolean' ||
+      !Array.isArray(data.sources) || data.sources.length > 100) invalid();
+  const sources = data.sources.map(source => {
+    const date = field(source.date, 10);
+    if (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date.startsWith('0000') ||
+        new Date(date + 'T00:00:00Z').toISOString().slice(0, 10) !== date)) invalid();
+    if (!kinds.includes(source.kind)) invalid();
+    return {
+      title: field(source.title, 160, true), reference: field(source.reference, 500, true),
+      date, quote: field(source.quote, 4000, true), kind: source.kind, note: field(source.note, 4000)
+    };
+  });
+  return {
+    version: 1, sample: data.sample, claim: field(data.claim, 240, true),
+    finding: field(data.finding, 8000), sources
+  };
+}
+byId('open').onclick = () => byId('file').click();
+byId('file').onchange = async event => {
+  const [file] = event.target.files;
+  event.target.value = '';
+  if (!file) return;
+  if (file.size > 8 * 1024 * 1024) return alert('Choose a Source Desk JSON file under 8 MB.');
+  let data;
+  try {
+    data = readReview(JSON.parse(await file.text()));
+  } catch {
+    return alert('Could not open this file. Choose a JSON review exported by Source Desk.');
+  }
+  if (canReplace()) loadReview(data);
+};
+
+// Build the printable document and Markdown from the same plain-text blocks.
+function report() {
+  const blocks = [
+    ['h1', review.claim],
+    ['small', 'FREEOSINT · Source Desk' + (review.sample ? ' · Fictional example' : '')],
+    ['h2', 'Conclusion'],
+    ['p', review.finding || 'No conclusion recorded.']
+  ];
+  review.sources.forEach((source, i) => {
+    blocks.push(
+      ['h2', ordinal(i) + ' · ' + source.title],
+      ['small', source.reference + ' · ' + formatDate(source.date) + ' · ' + source.kind],
+      ['p', '“' + source.quote + '”']
+    );
+    if (source.note) blocks.push(['p', source.note]);
+  });
+  return blocks;
+}
+function markdown() {
+  return report().map(([tag, value]) => {
+    const prefix = {h1: '# ', h2: '## '}[tag] || '';
+    // Keep pasted HTML, links and list markers literal.
+    const literal = value.replace(/([\\*_[\]<>!#~|`])/g, '\\$1')
+      .replace(/^(\s*)([-+] |\d+\. )/gm, (_, space, marker) => space + marker.replace(/[-+.]/, char => '\\' + char));
+    return prefix + literal;
+  }).join('\n\n') + '\n';
+}
+function download(name, type, content) {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([content], {type}));
+  link.download = 'freeosint-review.' + name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+  byId('export').close();
+}
+byId('save').onclick = () => byId('export').showModal();
+byId('json').onclick = () => {
+  download('json', 'application/json', JSON.stringify(review, null, 2));
+  changed(false);
+};
+byId('markdown').onclick = () => download('md', 'text/markdown;charset=utf-8', markdown());
+window.onbeforeprint = () => {
+  byId('printout').replaceChildren(...report().map(([tag, value]) => {
+    const element = document.createElement(tag);
+    element.textContent = value;
+    return element;
+  }));
+};
+window.onafterprint = () => { byId('printout').textContent = ''; };
+byId('print').onclick = () => { byId('export').close(); window.print(); };
+loadReview(structuredClone(example), 1);
+</script>
+</body>
+</html>

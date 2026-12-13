@@ -5,7 +5,7 @@
 # one stray line breaks it for every host, so all other output goes to stderr.
 
 # Tor opens its SOCKS port before it can build circuits, and a search in that
-# window reaches far fewer engines. Its notices go to a file so Robin can tell
+# window reaches far fewer engines. Its notices go to a file so FREEOSINT can tell
 # the two apart; an unwritable HOME leaves the path empty and only the port counts.
 export ROBIN_TOR_LOG="${ROBIN_TOR_LOG:-$HOME/tor-notices.log}"
 : > "$ROBIN_TOR_LOG" 2>/dev/null || export ROBIN_TOR_LOG=""
@@ -35,7 +35,7 @@ esac
 # 1000 makes every save fail. Warn and keep going: investigations still run, and
 # the mount can be fixed without a rebuild.
 if [ -d /app/investigations ] && [ ! -w /app/investigations ]; then
-  echo "WARNING: /app/investigations is not writable by UID $(id -u), so saved investigations will fail. Mount a named volume instead (-v robin-investigations:/app/investigations), or give the host folder to UID 1000 (sudo chown -R 1000:1000 <folder>). See \"Saved investigations fail with permission denied on Linux\" in TROUBLESHOOTING.md." >&2
+  echo "WARNING: /app/investigations is not writable by UID $(id -u), so saved investigations will fail. Mount a named volume instead (-v freeosint-investigations:/app/investigations), or give the host folder to UID 1000 (sudo chown -R 1000:1000 <folder>). See \"Saved investigations fail with permission denied on Linux\" in TROUBLESHOOTING.md." >&2
 fi
 
 # Docker mounts a .env that does not exist yet as an empty directory, which
@@ -58,7 +58,7 @@ if [ "$MODE" = "mcp" ]; then
       echo "Model refresh skipped; using bundled model list." >&2
   ) &
 
-  echo "Starting Robin MCP server (stdout is the JSON-RPC transport)..." >&2
+  echo "Starting FREEOSINT MCP server (stdout is the JSON-RPC transport)..." >&2
   exec python3 -m mcp_server "$@"
 fi
 
@@ -88,5 +88,5 @@ echo "Refreshing model list from providers..."
 python3 -c "import model_registry; model_registry.refresh(verbose=True)" || \
   echo "Model refresh skipped; using bundled model list."
 
-echo "Starting Robin: AI-Powered Dark Web OSINT Tool..."
+echo "Starting FREEOSINT: AI-Powered Dark Web OSINT Tool..."
 exec streamlit run ui.py --server.port=8501 --server.address=0.0.0.0
