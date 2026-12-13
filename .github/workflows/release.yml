@@ -1,12 +1,12 @@
 name: Create Release
 
-# The release and the Docker image come from one workflow so both use a version
-# computed once, as a job output; separate workflows, even a `workflow_run`
-# chain, would each re-derive it. `[no ci]` in the commit message skips the run.
-
+# Publishing is explicit. A fork must never publish on a routine merge or
+# inherit the upstream project's container account.
 on:
-  push:
-    branches: [ main ]
+  workflow_dispatch:
+
+env:
+  DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
 
 permissions:
   contents: write
@@ -14,6 +14,7 @@ permissions:
 
 jobs:
   create-release:
+    if: github.repository == 'hanyxd/FREEOSINT' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.new_version }}
@@ -21,6 +22,15 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+
+      - name: Check release configuration
+        env:
+          HAS_TOKEN: ${{ secrets.DOCKER_ACCESS_TOKEN != '' }}
+        run: |
+          if [[ ! "$DOCKERHUB_USERNAME" =~ ^[a-z0-9][a-z0-9_-]*$ || "$HAS_TOKEN" != true ]]; then
+            echo "::error::Set DOCKERHUB_USERNAME and DOCKER_ACCESS_TOKEN before releasing."
+            exit 1
+          fi
 
       - name: Determine Version
         id: version
@@ -72,7 +82,7 @@ jobs:
       - name: Login to Docker Hub
         uses: docker/login-action@v4
         with:
-          username: apurvsg
+          username: ${{ env.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKER_ACCESS_TOKEN }}
 
       - name: Build and push Docker image
@@ -88,8 +98,8 @@ jobs:
           # The version tag is the release tag verbatim, leading v included, so
           # the image tag, the GitHub release and the git tag are one string.
           tags: |
-            apurvsg/robin:latest
-            apurvsg/robin:${{ needs.create-release.outputs.version }}
+            ${{ env.DOCKERHUB_USERNAME }}/freeosint:latest
+            ${{ env.DOCKERHUB_USERNAME }}/freeosint:${{ needs.create-release.outputs.version }}
 
   publish:
     needs: [create-release, docker]
@@ -118,7 +128,7 @@ jobs:
         env:
           VERSION: ${{ needs.create-release.outputs.version }}
         run: |
-          jq --arg version "${VERSION#v}.0" --arg image "docker.io/apurvsg/robin:$VERSION" \
+          jq --arg version "${VERSION#v}.0" --arg image "docker.io/$DOCKERHUB_USERNAME/freeosint:$VERSION" \
             '.version = $version | .packages[0].identifier = $image' \
             server.json > server.tmp && mv server.tmp server.json
           cat server.json

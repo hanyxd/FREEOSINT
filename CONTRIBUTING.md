@@ -1,29 +1,34 @@
-# Contributing
+# Contributing to FREEOSINT
 
-Thanks for your interest in FREEOSINT. Please use the right place for the right thing, it keeps the repo manageable.
+## Start with an issue
 
-## Where to post
+Search [existing issues](https://github.com/hanyxd/FREEOSINT/issues) and check [troubleshooting](TROUBLESHOOTING.md) first. Use [the issue chooser](https://github.com/hanyxd/FREEOSINT/issues/new/choose) for a bug, question, typo or feature idea. A short, reproducible example is especially useful.
 
-| What you have | Where it goes |
-|---|---|
-|| A bug | [Issue](https://github.com/hanyxd/FREEOSINT/issues/new) |
-|| A question or something not working for you | [Discussions → Q&A](https://github.com/hanyxd/FREEOSINT/discussions/categories/q-a) |
-|| A feature idea | [Discussions → Ideas](https://github.com/hanyxd/FREEOSINT/discussions/categories/ideas) |
-|| A typo or a minor code change | [Issue](https://github.com/hanyxd/FREEOSINT/issues/new), not a pull request |
+Keep examples fictional. Leave out API keys, private documents, exported reviews, personal identifiers and unredacted logs.
 
-Before opening anything, please check [TROUBLESHOOTING.md](TROUBLESHOOTING.md). Most problems are Tor not finished bootstrapping, Ollama not reachable from inside Docker, or an expired API key.
+## Try a first contribution
 
-Ideas that I decide to build get converted into an Issue, so the tracker stays a list of actual work rather than a wishlist.
+Open [Source Desk](static/source-desk.html) locally in a browser. The file contains its own styles, example and editor. You can test a change without starting a server or configuring a model.
 
-## Pull requests
+- Try the review with a keyboard or a narrow window. Describe anything you cannot reach or read.
+- Suggest a fictional claim and two short, conflicting excerpts. Explain what each one establishes and what remains uncertain.
+- Compare a Markdown export with the original. Check dates, multilingual text and notes.
 
-Pull requests are for real feature work. For anything small, open an Issue instead.
+## Submit changes
 
-1. Create a new branch
-2. Make your change
-3. Push the branch
-4. Open a pull request
+Discuss small fixes in an issue first. For feature work, create a branch, include relevant tests and open one pull request for related changes. Explain what a user can now do and how you checked it. For visual changes, include a screenshot with fictional data.
 
-**Please do not open multiple pull requests for related work.** If you are changing two or three things that belong together, put them in one pull request. Several small PRs against the same area are harder to review than one, and they usually end up blocking each other.
+Run the offline checks from the repository root in a Python 3.11 virtual environment with Google Chrome installed.
 
-Automated checks run on every branch push and pull request. If they fail, the details are in the Actions tab.
+```sh
+python -m pip install -r requirements.txt -r tests/requirements.txt
+python -m pyflakes *.py tests/*.py
+python -m unittest discover -s tests -t .
+python -m unittest tests.source_desk_browser -v
+```
+
+The last command exercises the actual HTML file in offline Chrome. It also works with just Playwright and Chrome installed. No live API keys are required. For more on the existing model tests, see [tests/README.md](tests/README.md).
+
+## Maintainer notes
+
+Merging a pull request runs no release job. The release workflow requires a manual run on `main`, the repository variable `DOCKERHUB_USERNAME`, and the secret `DOCKER_ACCESS_TOKEN`. The registry file is a template. Its example image and version are replaced at release time. Build the desktop image locally for development.

@@ -327,6 +327,7 @@
 <body>
   <header>
     <div class="brand">FREEOSINT</div>
+    <a href="/static/source-desk.html" target="_blank" rel="noopener" style="color:inherit">Source Desk</a>
 
     <div class="toolbar-group">
       <select id="caseSelect" title="Case"></select>
@@ -432,13 +433,13 @@
       <div id="tab-mcp" class="tab-body">
         <div class="card">
           <h4>MCP Server (Model Context Protocol)</h4>
-          <div class="kv" style="margin-bottom:8px;">Connect any MCP-compatible AI client (Claude Code, Cursor, Antigravity) to control Robin's dark-web &amp; graph OSINT tools:</div>
+          <div class="kv" style="margin-bottom:8px;">Connect any MCP-compatible AI client (Claude Code, Cursor, Antigravity) to control FREEOSINT’s graph tools:</div>
           <div id="mcpCommand" class="code-block" style="margin-bottom:8px;">python3 -m mcp_server</div>
           <div id="mcpToolsList" class="kv"></div>
         </div>
 
         <div class="card">
-          <h4>Import Robin Investigation</h4>
+          <h4>Import saved investigation</h4>
           <select id="robinInvSelect" style="width:100%; margin-bottom:6px;"></select>
           <button id="importRobinBtn" style="width:100%;">Import into Graph</button>
         </div>

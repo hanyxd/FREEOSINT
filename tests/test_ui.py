@@ -73,7 +73,9 @@ class ThePageRunsThePipeline(unittest.TestCase):
         start = SOURCE.index("if not model_options:")
         block = SOURCE[start:SOURCE.index("st.stop()", start)]
         self.assertNotIn("st.sidebar.", block)
-        self.assertEqual(block.count("st.error("), 3)
+        self.assertEqual(block.count("st.error("), 2)
+        self.assertIn("st.info(", block)
+        self.assertIn("_download_source_desk()", block)
         self.assertIn('with_name(".env").is_dir()', block)
 
 
@@ -129,7 +131,7 @@ class PipelineErrorGuidance(unittest.TestCase):
                 shown = self.render(message, status)
                 self.assertIn("Select an active model", shown)
                 self.assertIn("cannot restore a retired model", shown)
-                self.assertNotIn("Refresh the model list or restart Robin", shown)
+                self.assertNotIn("Refresh the model list or restart FREEOSINT", shown)
 
 
 class _FakeCache:

@@ -79,8 +79,8 @@ An offline list can include a model your account no longer has access to.
 
 - Restart the Docker container to refresh its model list. For a native Python
   installation, run `python model_registry.py`, then reload FREEOSINT.
-- If needed, remove `models_cache.json` from `~/.freeosint` or your
-  `FREEOSINT_CACHE_DIR`, then restart FREEOSINT.
+- If needed, remove `models_cache.json` from `~/.robin` or your
+  `ROBIN_CACHE_DIR`, then restart FREEOSINT.
 - Set `MODEL_REGISTRY_TTL_HOURS` to control how long a fetched list is reused.
   The default is 24.
 - If a provider is unreachable, FREEOSINT keeps its last available list. Retry a
@@ -264,7 +264,7 @@ MCP server returns the same four as a `status`:
   connection. Onion services go up and down; retry in a few minutes, or raise
   **Max Pages to Scrape** so more candidates get a chance. Through the MCP
   server the reply carries the kept links, so your agent can retry them with
-  `freeosint_scrape`.
+  `robin_scrape`.
 
 ## The agent says the MCP server produced invalid output
 
@@ -288,7 +288,7 @@ the entrypoint's startup messages go to stderr instead, so:
 ## MCP refinement or filtering runs on the host instead of FREEOSINT
 
 `refine_it_yourself` and `unfiltered` return the step to the host's model.
-Follow the returned instructions, or configure a provider key and `FREEOSINT_MODEL`
+Follow the returned instructions, or configure a provider key and `ROBIN_MODEL`
 for FREEOSINT to run those steps.
 
 ## The MCP host cannot connect, or tools do not run
@@ -313,7 +313,7 @@ for it, which means a tool can be called before Tor is ready. Until Tor reports
 asks you to retry, rather than return an empty result that reads like "nothing
 found". Nothing is searched or fetched while it says so.
 
-Wait a few seconds and call again; `freeosint_health` shows `tor: up` once it is
+Wait a few seconds and call again; `robin_health` shows `tor: up` once it is
 ready. On a slow connection that takes a minute or two. If it never clears, the
 problem is Tor rather than FREEOSINT — see **Tor problems** above.
 
@@ -326,7 +326,7 @@ roughly 20,000 tokens before anything else is added.
 - Raise the cap with `MAX_MCP_OUTPUT_TOKENS` in the environment Claude Code runs
   in.
 - Or ask for less per call. Lower **Content per Page** (`content_chars`), or pass
-  fewer page ids to each `freeosint_scrape` call. For Claude Code, FREEOSINT bounds one
+  fewer page ids to each `robin_scrape` call. For Claude Code, FREEOSINT bounds one
   call's output at 60,000 characters anyway and tells you which pages fit, so
   splitting a scrape across two calls costs nothing but the second call. If you
   raised `MAX_MCP_OUTPUT_TOKENS`, have your agent pass a larger `max_chars` so

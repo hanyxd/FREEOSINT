@@ -1,18 +1,18 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.apurvsinghgautam/robin",
-  "title": "Robin: AI-Powered Dark Web OSINT",
+  "name": "io.github.hanyxd/freeosint",
+  "title": "FREEOSINT",
   "description": "Dark web OSINT over Tor: search onion engines, scrape pages, report with your own model.",
-  "version": "3.0.0",
+  "version": "0.0.0",
   "repository": {
-    "url": "https://github.com/apurvsinghgautam/robin",
+    "url": "https://github.com/hanyxd/FREEOSINT",
     "source": "github",
-    "id": "962685604"
+    "id": "1480680138"
   },
   "packages": [
     {
       "registryType": "oci",
-      "identifier": "docker.io/apurvsg/robin:v3.0",
+      "identifier": "docker.io/example/freeosint:v0.0",
       "transport": {
         "type": "stdio"
       },
@@ -26,13 +26,13 @@
         {
           "type": "named",
           "name": "--rm",
-          "description": "Remove the container when the host disconnects. Robin keeps nothing in the container itself; saved investigations live in the volume below."
+          "description": "Remove the container when the host disconnects. FREEOSINT keeps nothing in the container itself; saved investigations live in the volume below."
         },
         {
           "type": "named",
           "name": "-v",
-          "value": "robin-investigations:/app/investigations",
-          "description": "Keep saved investigations in the named Docker volume robin-investigations, so they survive --rm and any Robin container that mounts the same volume, the Streamlit UI included, sees them."
+          "value": "freeosint-investigations:/app/investigations",
+          "description": "Keep saved investigations in the named Docker volume freeosint-investigations, so they survive --rm and any FREEOSINT container that mounts the same volume, the Streamlit UI included, sees them."
         }
       ],
       "packageArguments": [

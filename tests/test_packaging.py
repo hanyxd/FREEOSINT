@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VOLUME = "robin-investigations:/app/investigations"
+VOLUME = "freeosint-investigations:/app/investigations"
 
 
 def read(name):
@@ -59,20 +59,20 @@ class TheImage(unittest.TestCase):
                 self.assertTrue(excluded_by_dockerignore(path))
         assets = ui_assets()
         self.assertTrue(assets, "found no st.image call in ui.py")
-        for path in [".env.example"] + assets:
+        for path in [".env.example", "static/source-desk.html"] + assets:
             with self.subTest(path=path):
                 self.assertTrue((ROOT / path).is_file(), path)
                 self.assertFalse(excluded_by_dockerignore(path))
 
-    def test_the_dockerfile_labels_the_server_and_pre_creates_robin_owned_directories(self):
+    def test_the_dockerfile_labels_the_server_and_pre_creates_freeosint_owned_directories(self):
         dockerfile = read("Dockerfile")
         name = json.loads(read("server.json"))["name"]
         self.assertIn('LABEL io.modelcontextprotocol.server.name="%s"' % name, dockerfile)
-        after_copy = dockerfile.split("COPY --chown=robin:robin . .", 1)[1]
-        for mode, directory in (("0700", "/home/robin/.tor"), ("0700", "/home/robin/.robin"),
+        after_copy = dockerfile.split("COPY --chown=freeosint:freeosint . .", 1)[1]
+        for mode, directory in (("0700", "/home/freeosint/.tor"), ("0700", "/home/freeosint/.freeosint"),
                                 ("0755", "/app/investigations")):
             with self.subTest(directory):
-                self.assertIn("install -d -m %s -o robin -g robin %s " % (mode, directory),
+                self.assertIn("install -d -m %s -o freeosint -g freeosint %s " % (mode, directory),
                               after_copy)
 
 
@@ -102,12 +102,15 @@ class TheMcpPackage(unittest.TestCase):
     def test_requirements_pins_mcp_to_an_exact_version(self):
         self.assertRegex(read("requirements.txt"), r"(?m)^mcp==\d+\.\d+\.\d+\s*$")
 
-    def test_server_json_is_publishable_and_mounts_the_volume(self):
-        for package in json.loads(read("server.json"))["packages"]:
+    def test_registry_template_identifies_this_project_and_mounts_the_volume(self):
+        server = json.loads(read("server.json"))
+        self.assertEqual(server["name"], "io.github.hanyxd/freeosint")
+        self.assertEqual(server["repository"]["url"], "https://github.com/hanyxd/FREEOSINT")
+        for package in server["packages"]:
             self.assertEqual(package["registryType"], "oci")
             for field in ("registryBaseUrl", "version", "fileSha256"):
                 self.assertNotIn(field, package)
-            self.assertRegex(package["identifier"], r"^docker\.io/apurvsg/robin:v\d+\.\d+$")
+            self.assertRegex(package["identifier"], r"^docker\.io/example/freeosint:v\d+\.\d+$")
             volumes = [a for a in package["runtimeArguments"] if a.get("name") == "-v"]
             self.assertEqual([(a["type"], a["value"]) for a in volumes], [("named", VOLUME)])
 

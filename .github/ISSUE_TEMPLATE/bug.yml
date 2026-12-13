@@ -1,0 +1,39 @@
+name: Bug report
+description: Describe a reproducible problem with FREEOSINT.
+body:
+  - type: markdown
+    attributes:
+      value: Use fictional data. Remove private information, API keys, exports and sensitive logs.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did this happen?
+      options:
+        - Source Desk
+        - Streamlit
+        - Graph view
+        - MCP
+        - Documentation or setup
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Environment
+      description: Include your browser, operating system and version or commit if known.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: Open the fictional example, select the poster, then…
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you expect and what happened instead?
+    validations:
+      required: true

@@ -1,0 +1,17 @@
+name: Suggest an improvement
+description: Share a use case, a fictional example or a documentation idea.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What were you trying to do?
+      description: Use a fictional example and omit private data.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would help?
+      description: Describe the change and how you would know it worked.
+    validations:
+      required: true

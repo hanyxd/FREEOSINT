@@ -1,0 +1,7 @@
+# Test and lint tools only. The offline HTML file needs no packages.
+pyflakes
+playwright
+# Imports required by tests/test_graph_osint.py during discovery.
+fastapi
+dnspython
+python-whois
